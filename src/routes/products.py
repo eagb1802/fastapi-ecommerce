@@ -1,30 +1,52 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
 
-import src.models.product as db_products
-
-from src.schemas.product import ProductRead, ProductCreate, ProductUpdate
+from src.db.session import get_db
+from src.schemas.product import ProductCreate, ProductRead, ProductUpdate
+from src.services import product as product_service
 
 router = APIRouter(tags=['Products'])
 
 
-@router.get('/products')
-def get_products():
-    data = db_products.get_products()
-    if not data:
-        return {}
-    return data
+@router.get('/products', response_model=list[ProductRead])
+def get_products(db: Session = Depends(get_db)) -> list[ProductRead]:
+    """Lista todos los productos."""
+    return product_service.list_products(db)
 
 
-@router.post('/products', response_model=ProductRead)
-def create_product(product: ProductCreate):
-    return db_products.create_product(product.model_dump())
+@router.get('/products/{product_id}', response_model=ProductRead)
+def get_product(product_id: int, db: Session = Depends(get_db)) -> ProductRead:
+    """Obtiene el detalle de un producto por su ID."""
+    return product_service.get_product(db, product_id)
 
 
-@router.put('/products/{product_id}')
-def update_product(product_id: int, product: ProductUpdate):
-    return db_products.update_product(product_id, product.model_dump(exclude_unset=True))
+@router.post(
+    '/products',
+    response_model=ProductRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_product(
+    product: ProductCreate,
+    db: Session = Depends(get_db),
+) -> ProductRead:
+    """Crea un nuevo producto."""
+    return product_service.create_product(db, product)
+
+
+@router.put('/products/{product_id}', response_model=ProductRead)
+def update_product(
+    product_id: int,
+    product: ProductUpdate,
+    db: Session = Depends(get_db),
+) -> ProductRead:
+    """Actualiza un producto existente."""
+    return product_service.update_product(db, product_id, product)
 
 
 @router.delete('/products/{product_id}')
-def delete_product(product_id: int):
-    return db_products.delete_product(product_id)
+def delete_product(
+    product_id: int,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    """Elimina un producto existente."""
+    return product_service.delete_product(db, product_id)
