@@ -104,9 +104,11 @@ fastapi-ecommerce/
 │   ├── app.py             # Instancia principal de FastAPI y registro de rutas
 │   ├── core/              # Configuración y variables de entorno (config.py)
 │   ├── db/                # Sesión de SQLAlchemy (session.py) e inicialización (init_db.py)
+│   ├── middlewares/       # Dependencias de autenticación JWT y autorización por rol
 │   ├── models/            # Modelos ORM (tablas de PostgreSQL)
 │   ├── repositories/      # Consultas y operaciones contra la base de datos
 │   ├── schemas/           # Schemas y validaciones de entrada/salida con Pydantic
+│   ├── services/          # Lógica de negocio, reglas de dominio y transacciones
 │   ├── routes/            # Endpoints agrupados por recurso
 │   └── static/            # Archivos estáticos (index.html)
 ├── main.py                # Punto de entrada para ejecutar Uvicorn
@@ -122,15 +124,21 @@ fastapi-ecommerce/
 |---|---|---|---|
 | General | `GET` | `/` | Endpoint de prueba (`Hello World`) |
 | General | `GET` | `/home` | Devuelve `src/static/index.html` |
+| Autenticación | `POST` | `/register` | Registra un usuario nuevo (`role: user`) |
+| Autenticación | `POST` | `/login` | Inicia sesión y devuelve un token JWT |
 | Categorías | `GET` | `/categories` | Lista todas las categorías |
-| Categorías | `GET` | `/categories/{id}` | Obtiene una categoría por ID |
-| Categorías | `POST` | `/categories` | Crea una categoría |
-| Categorías | `PUT` | `/categories/{id}` | Actualiza una categoría |
-| Categorías | `DELETE` | `/categories/{id}` | Elimina una categoría |
+| Categorías | `GET` | `/categories/{category_id}` | Obtiene una categoría por ID |
+| Categorías | `POST` | `/categories` | Crea una categoría (solo `admin`) |
+| Categorías | `PUT` | `/categories/{category_id}` | Actualiza una categoría (solo `admin`) |
+| Categorías | `DELETE` | `/categories/{category_id}` | Elimina una categoría (solo `admin`) |
 | Productos | `GET` | `/products` | Lista todos los productos |
-| Productos | `POST` | `/products` | Crea un producto |
-| Productos | `PUT` | `/products/{product_id}` | Actualiza un producto |
-| Productos | `DELETE` | `/products/{product_id}` | Elimina un producto |
+| Productos | `GET` | `/products/{product_id}` | Obtiene un producto por ID |
+| Productos | `POST` | `/products` | Crea un producto (solo `admin`) |
+| Productos | `PUT` | `/products/{product_id}` | Actualiza un producto (solo `admin`) |
+| Productos | `DELETE` | `/products/{product_id}` | Elimina un producto (solo `admin`) |
+| Órdenes | `POST` | `/orders` | Crea una orden de compra autenticada |
+| Órdenes | `GET` | `/orders` | Lista las órdenes del usuario (o todas si es `admin`) |
+| Órdenes | `GET` | `/orders/{order_id}` | Obtiene el detalle de una orden (dueño o `admin`) |
 
 ---
 
