@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from src.db.session import get_db
+from src.middlewares.auth import require_admin
 import src.repositories.category as categories_repo
 from src.schemas.category import CategoryCreate, CategoryRead, CategoryUpdate
 
@@ -30,6 +31,7 @@ def get_category(category_id: int, db: Session = Depends(get_db)) -> CategoryRea
     '/categories',
     response_model=CategoryRead,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
 )
 def create_category(
     category: CategoryCreate,
@@ -44,7 +46,11 @@ def create_category(
     return categories_repo.create(db, category.model_dump())
 
 
-@router.put('/categories/{category_id}', response_model=CategoryRead)
+@router.put(
+    '/categories/{category_id}',
+    response_model=CategoryRead,
+    dependencies=[Depends(require_admin)],
+)
 def update_category(
     category_id: int,
     category: CategoryUpdate,
@@ -76,7 +82,10 @@ def update_category(
     return categories_repo.update(db, current, changes)
 
 
-@router.delete('/categories/{category_id}')
+@router.delete(
+    '/categories/{category_id}',
+    dependencies=[Depends(require_admin)],
+)
 def delete_category(
     category_id: int,
     db: Session = Depends(get_db),

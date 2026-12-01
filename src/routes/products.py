@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from src.db.session import get_db
+from src.middlewares.auth import require_admin
 from src.schemas.product import ProductCreate, ProductRead, ProductUpdate
 from src.services import product as product_service
 
@@ -24,6 +25,7 @@ def get_product(product_id: int, db: Session = Depends(get_db)) -> ProductRead:
     '/products',
     response_model=ProductRead,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
 )
 def create_product(
     product: ProductCreate,
@@ -33,7 +35,11 @@ def create_product(
     return product_service.create_product(db, product)
 
 
-@router.put('/products/{product_id}', response_model=ProductRead)
+@router.put(
+    '/products/{product_id}',
+    response_model=ProductRead,
+    dependencies=[Depends(require_admin)],
+)
 def update_product(
     product_id: int,
     product: ProductUpdate,
@@ -43,7 +49,10 @@ def update_product(
     return product_service.update_product(db, product_id, product)
 
 
-@router.delete('/products/{product_id}')
+@router.delete(
+    '/products/{product_id}',
+    dependencies=[Depends(require_admin)],
+)
 def delete_product(
     product_id: int,
     db: Session = Depends(get_db),
